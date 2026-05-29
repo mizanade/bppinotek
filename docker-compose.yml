@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: inotekbpp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inotek
+      POSTGRES_PASSWORD: inotek_password
+      POSTGRES_DB: inotekbpp
+    ports:
+      - "5430:5432"
+    volumes:
+      - inotekbpp_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  inotekbpp_postgres_data:

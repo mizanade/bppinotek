@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MerchantStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductCategory {
+  FASHION
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  PUBLISHED
+  ARCHIVED
+}
+
+enum OrderStatus {
+  CREATED
+  CONFIRMED
+  PACKING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Merchant {
+  id            String         @id @default(cuid())
+
+  ionProviderId String         @unique
+
+  name          String
+  shortDesc     String?
+  email         String?
+  phone         String?
+  address       String?
+  status        MerchantStatus @default(ACTIVE)
+
+  products      Product[]
+
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Product {
+  id              String          @id @default(cuid())
+
+  merchantId      String
+  merchant        Merchant        @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  name            String
+  shortDesc       String
+  longDesc        String?
+  category        ProductCategory @default(FASHION)
+
+  sku             String          @unique
+
+  price           Int
+  stock           Int
+  weightGram      Int             @default(500)
+  imageUrl        String
+
+  logisticsServiceType String      @default("DOMESTIC_SURFACE")
+  countryOfOrigin     String      @default("IDN")
+  ageRestricted       Boolean     @default(false)
+
+  status          ProductStatus   @default(DRAFT)
+
+  ionCatalogId    String?
+  ionResourceId   String?
+  ionOfferId      String?
+  lastPublishedAt DateTime?
+
+  orderItems      OrderItem[]
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model Order {
+  id              String      @id @default(cuid())
+
+  externalOrderId String?     @unique
+
+  transactionId   String?
+
+  buyerName       String?
+  buyerPhone      String?
+  buyerEmail      String?
+  buyerAddress    String?
+
+  totalAmount     Int
+  status          OrderStatus @default(CREATED)
+
+  rawPayload      Json?
+
+  items           OrderItem[]
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+
+  quantity  Int
+  price     Int
+
+  createdAt DateTime @default(now())
+}
